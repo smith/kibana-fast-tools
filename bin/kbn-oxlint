@@ -1,0 +1,24 @@
+#!/usr/bin/env bash
+# Fast oxlint for Kibana — runs from outside the repo, no modifications needed.
+# Usage: kbn-oxlint [path...]
+#   kbn-oxlint                          # lint entire repo
+#   kbn-oxlint src/core/               # lint a directory
+#   kbn-oxlint x-pack/solutions/observability/  # lint observability
+
+set -euo pipefail
+
+TOOLS_DIR="$(cd "$(dirname "$0")/.." && pwd)"
+KIBANA_ROOT="${KIBANA_ROOT:-$(cd "$TOOLS_DIR/../kibana" && pwd)}"
+OXLINT="$TOOLS_DIR/node_modules/.bin/oxlint"
+CONFIG="$TOOLS_DIR/oxlintrc.json"
+
+if [[ ! -f "$CONFIG" ]]; then
+  echo "error: oxlintrc.json not found at $CONFIG" >&2
+  exit 1
+fi
+
+cd "$KIBANA_ROOT"
+
+targets=("${@:-.}")
+
+exec "$OXLINT" --config "$CONFIG" "${targets[@]}"

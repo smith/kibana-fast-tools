@@ -1,0 +1,22 @@
+{
+  "name": "kibana-fast-tools",
+  "version": "1.0.0",
+  "private": true,
+  "description": "Fast out-of-band type checking and linting for Kibana using native tooling",
+  "type": "module",
+  "bin": {
+    "kbn-tsgo": "./bin/kbn-tsgo",
+    "kbn-oxlint": "./bin/kbn-oxlint",
+    "kbn-biome": "./bin/kbn-biome"
+  },
+  "scripts": {
+    "tsgo": "./bin/kbn-tsgo",
+    "oxlint": "./bin/kbn-oxlint",
+    "biome": "./bin/kbn-biome"
+  },
+  "dependencies": {
+    "@biomejs/biome": "^2.4.4",
+    "@typescript/native-preview": "^7.0.0-dev",
+    "oxlint": "^1.49.0"
+  }
+}

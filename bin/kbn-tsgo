@@ -1,0 +1,44 @@
+#!/usr/bin/env bash
+# Fast type checking for Kibana with tsgo (TypeScript 7 native).
+# Generates tsgo-compatible configs on the fly, then runs tsgo.
+#
+# Usage: kbn-tsgo --project <relative/tsconfig.json>
+#   kbn-tsgo --project src/core/packages/http/server-internal/tsconfig.json
+
+set -euo pipefail
+
+TOOLS_DIR="$(cd "$(dirname "$0")/.." && pwd)"
+KIBANA_ROOT="${KIBANA_ROOT:-$(cd "$TOOLS_DIR/../kibana" && pwd)}"
+TSGO="$TOOLS_DIR/node_modules/.bin/tsgo"
+
+PROJECT=""
+EXTRA_ARGS=()
+
+while [[ $# -gt 0 ]]; do
+  case "$1" in
+    --project)
+      PROJECT="$2"
+      shift 2
+      ;;
+    *)
+      EXTRA_ARGS+=("$1")
+      shift
+      ;;
+  esac
+done
+
+if [[ -z "$PROJECT" ]]; then
+  echo "usage: kbn-tsgo --project <relative/tsconfig.json>" >&2
+  echo "  path is relative to the Kibana root ($KIBANA_ROOT)" >&2
+  exit 1
+fi
+
+node "$TOOLS_DIR/generate-tsgo-config.mjs" \
+  --kibana-root "$KIBANA_ROOT" \
+  --output-dir "$TOOLS_DIR/generated" \
+  --project "$PROJECT" >/dev/null
+
+GENERATED="$TOOLS_DIR/generated/$PROJECT"
+
+cd "$KIBANA_ROOT"
+exec "$TSGO" --project "$GENERATED" "${EXTRA_ARGS[@]}"

@@ -1,0 +1,20 @@
+#!/usr/bin/env bash
+# Fast lint/format check for Kibana with Biome.
+# Usage: kbn-biome [check|lint|format] [path...]
+#   kbn-biome check src/core/
+#   kbn-biome lint x-pack/solutions/observability/
+
+set -euo pipefail
+
+TOOLS_DIR="$(cd "$(dirname "$0")/.." && pwd)"
+KIBANA_ROOT="${KIBANA_ROOT:-$(cd "$TOOLS_DIR/../kibana" && pwd)}"
+BIOME="$TOOLS_DIR/node_modules/.bin/biome"
+
+cd "$KIBANA_ROOT"
+
+COMMAND="${1:-check}"
+shift 2>/dev/null || true
+
+targets=("${@:-.}")
+
+exec "$BIOME" "$COMMAND" --no-errors-on-unmatched --max-diagnostics=100 "${targets[@]}"
