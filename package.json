@@ -3,6 +3,7 @@
   "version": "1.0.0",
   "private": true,
   "description": "Fast out-of-band type checking and linting for Kibana using native tooling",
+  "license": "MIT",
   "type": "module",
   "bin": {
     "kbn-tsgo": "./bin/kbn-tsgo",
